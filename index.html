@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#0a6c88">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Precio conexión">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Precio por conexión: asistente</title>
+<style>
+:root{
+  --bg:#f3f6f6; --surface:#fff; --ink:#15262e; --muted:#586a72; --line:#d6dfe1;
+  --accent:#0a6c88; --accent-ink:#fff; --accent-soft:#e1f0f4; --warn:#a96300;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1b20; --surface:#16262d; --ink:#e4eef1; --muted:#93a8b0; --line:#2a3d45;
+  --accent:#5bb8d4; --accent-ink:#06222b; --accent-soft:#183843; --warn:#e0a24a;}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font)}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 16px}
+header{padding:14px 0 6px}
+.top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+main{flex:1;padding:18px 0 110px}
+h1{font-size:22px;line-height:1.25;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+label.f{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+.in{display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:0 14px}
+.in:focus-within{border-color:var(--accent)}
+.in input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:600 20px var(--font);padding:14px 0;outline:none}
+.in span{color:var(--muted);font-size:14px;white-space:nowrap}
+.hint{font-size:13px;color:var(--muted);margin:6px 2px 0}
+.hint b{color:var(--ink);font-family:var(--mono);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font:500 14px var(--font)}
+.chips button.on{border-color:var(--accent);background:var(--accent-soft)}
+.opt{display:block;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt input{margin-right:8px;accent-color:var(--accent)}
+.opt b{font-weight:600}.opt small{display:block;color:var(--muted);margin:2px 0 0 26px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+nav div{max-width:520px;margin:0 auto;display:flex;gap:10px}
+button.b{flex:1;border-radius:12px;padding:14px;font:600 16px var(--font);border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+button.b.p{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);flex:2}
+.err{color:#b3261e;font-size:14px;margin-top:10px}
+@media (prefers-color-scheme:dark){.err{color:#ff8a80}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.big{font:600 34px/1.1 var(--mono);color:var(--accent);margin:4px 0}
+.k{color:var(--muted);font-size:13px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-child{border-top:0}
+.row b{font-family:var(--mono);font-weight:500;text-align:right}
+.row a{color:var(--accent);font-size:13px;margin-left:8px;text-decoration:underline;background:none;border:0;padding:0;font-family:inherit}
+details{margin-top:12px}summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;padding:6px 0}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="top"><span id="paso">Paso 1 de 8</span><span>Precio de referencia</span></div>
+  <div class="bar"><i id="prog"></i></div>
+</header>
+<main>
+
+<section class="step" data-s="0">
+  <h1>¿Cómo se llama la obra?</h1>
+  <p class="sub">Es solo para identificarla en el resultado. Podés saltear este paso.</p>
+  <label class="f" for="nombre">Nombre de la obra</label>
+  <div class="in"><input id="nombre" type="text" autocomplete="off" value="" placeholder="Ej.: Colector Etapa 1"></div>
+  <label class="f">O probá con una obra de ejemplo</label>
+  <div class="chips"><button type="button" data-pre="aane">Acueducto Arco Noreste</button></div>
+  <div class="hint">Carga todos los pasos con esos datos. Después los cambiás.</div>
+</section>
+
+<section class="step" data-s="1" hidden>
+  <h1>¿Cuánto cuesta la obra?</h1>
+  <p class="sub">El monto de contrato, en pesos, y el mes al que corresponden esos precios.</p>
+  <label class="f" for="monto">Monto de obra</label>
+  <div class="in"><span>$</span><input id="monto" type="number" inputmode="decimal" step="any" value="" placeholder="0"></div>
+  <div class="hint" id="h_monto"></div>
+  <label class="f" for="fp">Mes de los precios del monto</label>
+  <div class="in"><input id="fp" type="month" value=""></div>
+  <div class="hint">El precio final de la conexión se expresa en pesos de ese mes.</div>
+  <label class="f" for="ampl">Ampliación de obra</label>
+  <div class="in"><input id="ampl" type="number" inputmode="decimal" step="any" value="0"><span>% sobre el monto</span></div>
+  <div class="hint">Si la obra se amplía, el monto aumenta ese porcentaje. Dejá 0 si no hay ampliación.</div>
+  <label class="f" for="exced">Modificación de obra (excedente)</label>
+  <div class="in"><input id="exced" type="number" inputmode="decimal" step="any" value="12"><span>%</span></div>
+  <div class="hint">Lo que puede crecer la obra sobre el contrato. Valor de partida 12 %; el máximo legal es 20 %.</div>
+  <label class="f" for="reded">Redeterminación de precios estimada</label>
+  <div class="in"><input id="reded" type="number" inputmode="decimal" step="any" value="25"><span>%</span></div>
+  <div class="hint" id="h_adj"></div>
+</section>
+
+<section class="step" data-s="2" hidden>
+  <h1>¿Cuántas conexiones se van a vender?</h1>
+  <p class="sub">Cantidad total de lotes o conexiones que pagan la obra.</p>
+  <label class="f" for="conex">Cantidad de conexiones</label>
+  <div class="in"><input id="conex" type="number" inputmode="numeric" step="1" value="" placeholder="0"><span>conexiones</span></div>
+</section>
+
+<section class="step" data-s="3" hidden>
+  <h1>¿Cuándo es la obra?</h1>
+  <p class="sub">Cuándo empieza y cuánto dura hasta la recepción. Si no lo sabés, poné una fecha estimada.</p>
+  <label class="f" for="fo">Inicio de obra</label>
+  <div class="in"><input id="fo" type="month" value=""></div>
+  <label class="f" for="obra">Plazo de obra hasta la recepción</label>
+  <div class="in"><input id="obra" type="number" inputmode="numeric" step="1" value="" placeholder="0"><span>meses</span></div>
+</section>
+
+<section class="step" data-s="4" hidden>
+  <h1>¿Cuándo y cómo se venden?</h1>
+  <p class="sub">Mes de la primera venta y ritmo esperado. Puede ser distinto del inicio de obra.</p>
+  <label class="f" for="fv">Inicio de ventas</label>
+  <div class="in"><input id="fv" type="month" value=""></div>
+  <label class="f">Ritmo de ventas</label>
+  <label class="opt"><input type="radio" name="ritmo" id="r_tip" value="tip" checked><b>Típico</b><small>Se vende más al principio y va bajando (como el Acueducto).</small></label>
+  <label class="opt"><input type="radio" name="ritmo" id="r_rap" value="rap"><b>Rápido</b><small>Casi todo en el primer año.</small></label>
+  <label class="opt"><input type="radio" name="ritmo" id="r_par" value="par"><b>Parejo</b><small>Lo mismo cada trimestre, durante tres años.</small></label>
+</section>
+
+<section class="step" data-s="5" hidden>
+  <h1>¿Cómo se le paga a la Provincia?</h1>
+  <p class="sub">Todavía suele estar sin definir. Cargá lo que se espera; después se puede cambiar.</p>
+  <label class="f" for="rep">Repago a la Provincia</label>
+  <div class="in"><input id="rep" type="number" inputmode="numeric" step="1" value="12"><span>cuotas mensuales</span></div>
+  <label class="f" for="gracia">Gracia desde la recepción de la obra</label>
+  <div class="in"><input id="gracia" type="number" inputmode="numeric" step="1" value="6"><span>meses</span></div>
+  <div class="hint">Es el tiempo entre la recepción y la primera cuota a la Provincia. Es lo que más mueve el precio.</div>
+</section>
+
+<section class="step" data-s="6" hidden>
+  <h1>¿A qué precio se vende?</h1>
+  <p class="sub">El precio de equilibrio (P2) lo calcula la herramienta. Podés ofrecer uno menor a los primeros compradores.</p>
+  <label class="f" for="d1">Descuento de etapa (precio P1)</label>
+  <div class="in"><input id="d1" type="number" inputmode="decimal" step="any" value="0"><span>%</span></div>
+  <label class="f" for="mP1">Vigencia del precio de etapa desde la primera venta</label>
+  <div class="in"><input id="mP1" type="number" inputmode="numeric" step="1" value="6"><span>meses</span></div>
+  <div class="hint">Si no hay precio de etapa, dejá el descuento en 0.</div>
+  <label class="f" for="dc">Descuento por pago contado</label>
+  <div class="in"><input id="dc" type="number" inputmode="decimal" step="any" value="0"><span>%</span></div>
+  <div class="hint">Si no hay pago contado con descuento, poné 0.</div>
+</section>
+
+<section class="step" data-s="7" hidden>
+  <h1>¿Cómo pagan los que se suman?</h1>
+  <p class="sub">El plan que se le ofrece a cada comprador.</p>
+  <label class="f" for="n">Cuotas del plan completo</label>
+  <div class="in"><input id="n" type="number" inputmode="numeric" step="1" value="12"><span>cuotas mensuales</span></div>
+  <label class="f" for="a">Anticipo al comprar</label>
+  <div class="in"><input id="a" type="number" inputmode="decimal" step="any" value="10"><span>% del precio</span></div>
+  <label class="f">Cómo corren las cuotas</label>
+  <label class="opt"><input type="radio" name="modo" id="m_compra" value="compra" checked><b>Desde la compra</b><small>Cada comprador tiene sus cuotas completas a partir del mes en que compra.</small></label>
+  <label class="opt"><input type="radio" name="modo" id="m_comun" value="comun"><b>Calendario común (como el Acueducto)</b><small>Las cuotas se cuentan desde el mes de precios. Quien compra más tarde paga las atrasadas, actualizadas.</small></label>
+</section>
+
+<section class="step" data-s="8" hidden>
+  <h1>¿Cuánto suben los precios por mes?</h1>
+  <p class="sub">Los precios y las cuotas se actualizan con un índice (ICC, IPC u otro). Poné la suba mensual que esperás.</p>
+  <label class="f" for="gi">Suba mensual esperada</label>
+  <div class="in"><input id="gi" type="number" inputmode="decimal" step="any" value="1.6"><span>% mensual</span></div>
+  <div class="hint" id="h_gi"></div>
+  <div class="chips" id="chips"></div>
+  <div class="hint">Cuanto mayor la suba, menor el precio en pesos de hoy, porque quien compra más tarde paga más.</div>
+  <label class="f" for="fP">El precio y las cuotas se actualizan cada</label>
+  <div class="in"><input id="fP" type="number" inputmode="numeric" step="1" value="3"><span>meses</span></div>
+  <div class="hint">Trimestral = 3, semestral = 6. El pago a la Provincia se actualiza todos los meses.</div>
+</section>
+
+<section class="step" data-s="9" hidden>
+  <div class="k" id="r_obra"></div>
+  <h1 style="margin-top:2px">Precio por conexión</h1>
+  <div class="card" style="margin-top:8px">
+    <div class="k">Precio de referencia</div>
+    <div class="big" id="r_p2">—</div>
+    <div class="k" id="r_fecha"></div>
+    <div class="row" style="margin-top:10px"><span>Rango posible</span><b id="r_rg">—</b></div>
+    <div class="row" id="r_p1w"><span>Precio de etapa</span><b id="r_p1">—</b></div>
+    <div class="row" id="r_cw"><span>Pago contado</span><b id="r_c">—</b></div>
+  </div>
+  <div class="note" id="r_ng"></div>
+  <div class="card">
+    <div class="row"><span>Monto de obra<a data-go="1">cambiar</a></span><b id="s_monto"></b></div>
+    <div class="row"><span>Ampliación, modificación y redeterminación<a data-go="1">cambiar</a></span><b id="s_mod"></b></div>
+    <div class="row"><span>Conexiones<a data-go="2">cambiar</a></span><b id="s_conex"></b></div>
+    <div class="row"><span>Obra<a data-go="3">cambiar</a></span><b id="s_obra"></b></div>
+    <div class="row"><span>Ventas<a data-go="4">cambiar</a></span><b id="s_vtas"></b></div>
+    <div class="row"><span>Repago a la Provincia<a data-go="5">cambiar</a></span><b id="s_rep"></b></div>
+    <div class="row"><span>Precios<a data-go="6">cambiar</a></span><b id="s_prec"></b></div>
+    <div class="row"><span>Plan de compra<a data-go="7">cambiar</a></span><b id="s_plan"></b></div>
+    <div class="row"><span>Índice<a data-go="8">cambiar</a></span><b id="s_idx"></b></div>
+  </div>
+  <div class="card">
+    <div class="row"><span>Presupuesto actualizado</span><b id="s_adj"></b></div>
+    <div class="row"><span>Cuota mensual a la Provincia</span><b id="s_cuota"></b></div>
+  </div>
+  <details>
+    <summary>Rendimiento e impuesto (ya cargados)</summary>
+    <div class="grid2">
+      <div><label class="f" for="tna">Rendimiento (TNA)</label><div class="in"><input id="tna" type="number" inputmode="decimal" step="any" value="18"><span>%</span></div></div>
+      <div><label class="f" for="idcb">Impuesto al mov. financiero</label><div class="in"><input id="idcb" type="number" inputmode="decimal" step="any" value="0.6"><span>%</span></div></div>
+    </div>
+    <div class="hint">Son los valores del Acueducto Arco Noreste. Cambialos si la obra es distinta.</div>
+  </details>
+  <p class="note">Es un precio <b>de referencia</b>: sirve para estimar, no es una oferta. Cambia si cambian las condiciones con la Provincia.</p>
+  <div style="display:flex;gap:10px;margin-top:10px"><button class="b" id="copiar" type="button">Copiar resumen</button></div>
+  <div class="hint" id="copiado"></div>
+</section>
+
+<div class="err" id="err" hidden></div>
+</main>
+</div>
+<nav><div><button class="b" id="atras" type="button">Atrás</button><button class="b p" id="sig" type="button">Siguiente</button></div></nav>
+
+<script>
+//<MODEL>
+function mesesEntre(a,b){const x=/^(\d{4})-(\d{2})/.exec(a||''),y=/^(\d{4})-(\d{2})/.exec(b||'');if(!x||!y)return 0;return (+y[1]-+x[1])*12+(+y[2]-+x[2]);}
+function ymMas(ym,k){const x=/^(\d{4})-(\d{2})/.exec(ym||'');if(!x)return ym;const i=(+x[2]-1)+k;return (+x[1]+Math.floor(i/12))+'-'+String(((i%12)+12)%12+1).padStart(2,'0');}
+function minYM(l){const v=l.filter(s=>/^\d{4}-\d{2}/.test(s||'')).map(s=>s.slice(0,7));return v.length?v.sort()[0]:'2026-01';}
+function repartir(N,w){
+  const s=w.reduce((a,c)=>a+c,0); if(!(s>0)||N<=0)return w.map(()=>0);
+  let last=-1; w.forEach((x,i)=>{if(x>0)last=i;});
+  let acc=0; return w.map((x,i)=>{ if(i<last){const c=Math.round(N*x/s);acc+=c;return c;} if(i===last)return N-acc; return 0;});
+}
+// Los meses se cuentan desde O, la fecha más temprana entre precios, inicio de obra e inicio de ventas.
+function calc(p){
+  const r=p.tna/12, t=p.idcb;
+  const adj=p.monto*(1+(p.ampl||0))*(1+p.exced)*(1+p.reded);
+  const O=minYM([p.fp,p.fo,p.fv,p.fc]);
+  const pm=mesesEntre(O,p.fp), so=mesesEntre(O,p.fo), s0=mesesEntre(O,p.fv);
+  const rec=so+p.obra+p.demora, T0=p.fc?mesesEntre(O,p.fc):rec+p.gracia, TL=T0+p.rep-1;
+  const baseE=p.baseE===0?pm:T0;
+  const FP=m=>Math.pow(1+p.gP,p.fP*Math.floor(Math.max(0,m-pm)/p.fP));
+  const FE=m=>Math.pow(1+p.gE,p.fE*Math.floor((m-baseE)/p.fE));
+  const n=Math.max(1,p.n), a=p.a, sc=p.sc, dc=p.dc;
+  const conex=repartir(p.N,p.w);
+  const q=[];
+  conex.forEach((c,i)=>{ if(c>0||p.w[i]>0) q.push({i,mes:s0+3*i,c}); });
+  let T=TL; if(p.modo==='compra') q.forEach(x=>{ if(x.c>0) T=Math.max(T,x.mes+n); });
+  const d=m=>Math.pow(1+r,T-m);
+  // calendario común: las cuotas se cuentan desde la fecha de precios (mes pm)
+  const mc=x=>Math.max(0,x.mes-pm);
+  q.forEach(x=>{
+    x.fac=(x.mes-s0)<p.mP1?1-p.d1:1;
+    let plan;
+    if(p.modo==='compra'){
+      let cu=0; for(let k=1;k<=n;k++)cu+=FP(x.mes+k)*d(x.mes+k);
+      plan=FP(x.mes)*a*d(x.mes)+(1-a)/n*cu;
+    }else{
+      const ini=FP(x.mes)*(a+(1-a)*Math.min(mc(x),n)/n)*d(x.mes);
+      let cu=0; for(let k=mc(x)+1;k<=n&&pm+k<=T;k++)cu+=FP(pm+k)*d(pm+k);
+      plan=ini+(1-a)/n*cu;
+    }
+    x.unit=(1-sc)*plan+sc*FP(x.mes)*(1-dc)*d(x.mes);
+  });
+  let fvProv=0; for(let m=T0;m<=TL;m++)fvProv+=FE(m)*d(m);
+  fvProv*=adj/p.rep;
+  const num=fvProv*(1+t);
+  const den=q.reduce((s,x)=>s+x.c*x.fac*x.unit,0)*(1-t);
+  const P2=den>0?num/den:NaN;
+  const len=Math.max(T,TL,0);
+  const ing=new Array(len+1).fill(0), egr=new Array(len+1).fill(0);
+  q.forEach(x=>{
+    const base=P2*x.c*x.fac;
+    if(p.modo==='compra'){
+      ing[x.mes]+=base*((1-sc)*a+sc*(1-dc))*FP(x.mes);
+      for(let k=1;k<=n;k++)ing[x.mes+k]+=base*(1-sc)*(1-a)/n*FP(x.mes+k);
+    }else{
+      ing[x.mes]+=base*((1-sc)*(a+(1-a)*Math.min(mc(x),n)/n)+sc*(1-dc))*FP(x.mes);
+      for(let k=mc(x)+1;k<=n&&pm+k<=T;k++)ing[pm+k]+=base*(1-sc)*(1-a)/n*FP(pm+k);
+    }
+  });
+  for(let m=T0;m<=TL;m++)egr[m]=adj/p.rep*FE(m);
+  const rows=[]; let X=0, vfIng=0, vfEgr=0, min={saldo:Infinity,mes:0};
+  for(let m=0;m<=len;m++){
+    const rend=m===0?0:X*r;
+    X=(m===0?0:X)+ing[m]+rend-egr[m];
+    rows.push({m,ing:ing[m],rend,egr:egr[m],saldo:X});
+    vfIng+=ing[m]*d(m); vfEgr+=egr[m]*d(m);
+    if(X<min.saldo)min={saldo:X,mes:m};
+  }
+  const rem=vfEgr*((1+t)/(1-t)-1);
+  const ventasTarde=p.modo==='comun'&&q.some(x=>x.c>0&&x.mes>TL);
+  return {adj,O,pm,so,s0,rec,T0,TL,T,n,conex,q,fvProv,num,den,P2,P1:P2*(1-p.d1),Pc:P2*(1-dc),idcb:fvProv*t,
+    rows,min,saldoFinal:X,rem,dif:X-rem,vfIng,vfEgr,ventasTarde,FP,FE,cuotaProv:adj/p.rep};
+}
+// Rango de referencia: recorre los extremos de las pautas por definir.
+function rango(p,r){
+  let lo=Infinity,hi=-Infinity;
+  for(const gr of [r.g0,r.g1])for(const rp of [r.r0,r.r1])for(const nn of [r.n0,r.n1])for(const ix of [r.i0,r.i1]){
+    const v=calc({...p,gracia:Math.max(0,p.gracia+gr),fc:p.fc?ymMas(p.fc,gr):'',rep:Math.max(1,rp),n:Math.max(1,nn),gP:ix,gE:ix}).P2;
+    if(isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}
+  }
+  return {lo,hi};
+}
+//</MODEL>
+
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const pasos=[...document.querySelectorAll('.step')];
+const TOT=pasos.length-1; // el último es el resultado
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0;};
+const int=id=>Math.round(num(id));
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function fechaDe(ym,m){const x=/^(\d{4})-(\d{2})/.exec(ym||'');if(!x)return '—';const i=(+x[2]-1)+m;return MESES[((i%12)+12)%12]+' '+(+x[1]+Math.floor(i/12));}
+const fm=ym=>/^\d{4}-\d{2}/.test(ym||'')?fechaDe(ym,0):'—';
+const money=n=>isFinite(n)?'$ '+Math.round(n).toLocaleString('es-AR'):'—';
+const mm=n=>isFinite(n)?'$ '+(n/1e6).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})+' M':'—';
+const pc=(n,d=1)=>(n).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d})+' %';
+const W={tip:[8000,12000,5000,5000,4000,3000,2000,2000,1000,250,250,250,250,0,0,0],
+  rap:[12000,12000,6000,3000,1500,1000,500,0,0,0,0,0,0,0,0,0],
+  par:[1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0]};
+function params(){
+  const rit=document.querySelector('input[name=ritmo]:checked');
+  const gi=num('gi')/100, md=document.querySelector('input[name=modo]:checked');
+  return {monto:Math.max(0,num('monto')),ampl:Math.max(0,num('ampl')/100),N:Math.max(0,int('conex')),exced:num('exced')/100,reded:num('reded')/100,
+    tna:num('tna')/100,idcb:Math.min(0.99,num('idcb')/100),obra:Math.max(0,int('obra')),demora:0,
+    rep:Math.max(1,int('rep')),gP:gi,fP:Math.max(1,int('fP')),gE:gi,fE:1,baseE:1,fp:$('fp').value,fo:$('fo').value,fc:'',fv:$('fv').value,
+    gracia:Math.max(0,int('gracia')),w:W[rit?rit.value:'tip'],mP1:Math.max(0,int('mP1')),d1:Math.min(0.99,num('d1')/100),dc:Math.min(0.99,num('dc')/100),sc:0,
+    modo:md?md.value:'compra',n:Math.max(1,int('n')),a:Math.min(1,Math.max(0,num('a')/100))};
+}
+const PRE={aane:{nombre:'Acueducto Arco Noreste',monto:81700887201.84,fp:'2026-11',ampl:0,exced:12,reded:25,conex:45900,fo:'2026-11',obra:18,fv:'2026-12',rep:54,gracia:6,d1:18,mP1:6,dc:0,n:72,a:10,m_comun:true,gi:1.6,fP:3,tna:18,idcb:0.6}};
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const d=PRE[b.dataset.pre];for(const k in d){const e=$(k==='nombre'?'nombre':k);if(!e)continue;if(d[k]===true)e.click();else{e.value=d[k];}}pistas();document.querySelectorAll('[data-pre]').forEach(x=>x.classList.toggle('on',x===b));});
+const R={g0:-6,g1:6,r0:12,r1:54,n0:12,n1:36,i0:0.01,i1:0.022};
+function validar(i){
+  if(i===1){if(!(num('monto')>0))return 'Cargá el monto de la obra.';if(!$('fp').value)return 'Elegí el mes de los precios.';}
+  if(i===2&&!(int('conex')>0))return 'Cargá la cantidad de conexiones.';
+  if(i===3){if(!$('fo').value)return 'Elegí el inicio de obra.';if(!(int('obra')>0))return 'Cargá el plazo de obra.';}
+  if(i===4&&!$('fv').value)return 'Elegí el mes de inicio de ventas.';
+  if(i===5&&!(int('rep')>=1))return 'El repago tiene que ser de al menos 1 cuota.';
+  if(i===7&&!(int('n')>=1))return 'El plan tiene que tener al menos 1 cuota.';
+  return '';
+}
+let cur=0;
+function ir(i){
+  cur=Math.max(0,Math.min(TOT+1-1,i));
+  pasos.forEach((s,k)=>s.hidden=k!==cur);
+  $('paso').textContent=cur<TOT?'Paso '+(cur+1)+' de '+TOT:'Resultado';
+  $('prog').style.width=(cur>=TOT?100:(cur/TOT)*100)+'%';
+  $('atras').hidden=cur===0;
+  $('sig').hidden=cur===TOT;
+  $('sig').textContent=cur===TOT-1?'Ver precio':'Siguiente';
+  $('err').hidden=true;
+  if(cur===TOT)resultado();
+  window.scrollTo(0,0);
+}
+function resultado(){
+  const p=params(), c=calc(p);
+  let rg=rango(p,{...R,n0:Math.min(R.n0,p.n),n1:Math.max(R.n1,p.n)}); let lo=Math.min(rg.lo,c.P2), hi=Math.max(rg.hi,c.P2);
+  $('r_obra').textContent=$('nombre').value||'Obra de saneamiento';
+  $('r_p2').textContent=money(c.P2);
+  $('r_fecha').textContent='por conexión, en pesos de '+fm(p.fp)+' (si se compra más tarde, se actualiza por índice)';
+  $('r_rg').textContent=isFinite(lo)?mm(lo)+' a '+mm(hi):'—';
+  $('r_p1w').hidden=!(p.d1>0); $('r_p1').textContent=money(c.P1); $('r_cw').hidden=!(p.dc>0); $('r_c').textContent=money(c.Pc);
+  $('r_ng').textContent=isFinite(c.P2)?'El rango recorre lo que todavía no está definido: gracia ±6 meses, repago de 12 a 54 cuotas, plan de '+Math.min(R.n0,p.n)+' a '+Math.max(R.n1,p.n)+' cuotas e índice de 1 % a 2,2 % mensual.':'Con estos datos no se puede calcular el precio. Revisá las fechas y las cantidades.';
+  $('s_monto').textContent=mm(p.monto);
+  $('s_conex').textContent=p.N.toLocaleString('es-AR');
+  $('s_obra').textContent=fm(p.fo)+', '+p.obra+' meses';
+  $('s_vtas').textContent='desde '+fm(p.fv);
+  $('s_rep').textContent=p.rep+' cuotas, desde '+fechaDe(c.O,c.T0);
+  $('s_plan').textContent=p.n+' cuotas, anticipo '+pc(p.a*100,0)+(p.modo==='comun'?', calendario común':'');
+  $('s_idx').textContent=pc(p.gP*100,1)+' mensual';
+  $('s_mod').textContent=(p.ampl>0?'ampl. +'+pc(p.ampl*100,0)+', ':'')+'mod. +'+pc(p.exced*100,0)+', red. +'+pc(p.reded*100,0);
+  $('s_prec').textContent=[p.d1>0?'etapa −'+pc(p.d1*100,0)+' por '+p.mP1+' m':'',p.dc>0?'contado −'+pc(p.dc*100,0):''].filter(Boolean).join(' · ')||'un solo precio';
+  $('s_adj').textContent=mm(c.adj);
+  $('s_cuota').textContent=mm(c.cuotaProv);
+  window._res={p,c,lo,hi};
+}
+function resumen(){
+  const {p,c,lo,hi}=window._res||{};if(!p)return '';
+  return [$('nombre').value||'Obra de saneamiento',
+   'Precio de referencia por conexión: '+money(c.P2)+' (pesos de '+fm(p.fp)+')',
+   'Rango: '+mm(lo)+' a '+mm(hi),
+   p.dc>0?'Pago contado: '+money(c.Pc):'',
+   'Monto '+mm(p.monto)+(p.ampl>0?' (+'+(p.ampl*100)+'% ampliación)':'')+' · '+p.N+' conexiones · obra desde '+fm(p.fo)+' ('+p.obra+' meses) · ventas desde '+fm(p.fv),
+   'Repago a la Provincia: '+p.rep+' cuotas desde '+fechaDe(c.O,c.T0)+' · plan: '+p.n+' cuotas, anticipo '+(p.a*100)+'% · índice '+(p.gP*100)+'% mensual',
+   'Precio de referencia; cambia si cambian las condiciones.'].filter(Boolean).join('\n');
+}
+$('sig').onclick=()=>{const e=validar(cur);if(e){$('err').textContent=e;$('err').hidden=false;return;}ir(cur+1);};
+$('atras').onclick=()=>ir(cur-1);
+document.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>ir(+a.dataset.go));
+$('copiar').onclick=async()=>{
+  try{await navigator.clipboard.writeText(resumen());$('copiado').textContent='Copiado.';}
+  catch(e){$('copiado').textContent='No se pudo copiar. Mantené apretado el texto de arriba para copiarlo a mano.';}
+};
+// pistas
+function pistas(){
+  $('h_monto').innerHTML=num('monto')>0?'Son <b>'+money(num('monto'))+'</b>':'';
+  if($('h_adj')){const adj=num('monto')*(1+num('ampl')/100)*(1+num('exced')/100)*(1+num('reded')/100);$('h_adj').innerHTML=num('monto')>0?'Presupuesto ajustado: <b>'+money(adj)+'</b>':'';}
+  const g=num('gi');$('h_gi').innerHTML='Equivale a <b>'+pc((Math.pow(1+g/100,12)-1)*100,1)+'</b> por año';
+  document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',parseFloat(b.dataset.v)===g));
+}
+[0,1,1.6,2.2,3].forEach(v=>{const b=document.createElement('button');b.type='button';b.dataset.v=v;b.textContent=pc(v,v%1?1:0);
+  b.onclick=()=>{$('gi').value=v;$('gi').dispatchEvent(new Event('input',{bubbles:true}));};$('chips').appendChild(b);});
+document.addEventListener('input',e=>{pistas();if(cur===TOT)resultado();});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&cur<TOT&&e.target.tagName==='INPUT'&&e.target.type!=='radio'){e.preventDefault();$('sig').click();}});
+pistas();ir(0);
+window.__t={params,calc,rango,ir};
+})();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
