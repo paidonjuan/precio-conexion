@@ -85,6 +85,8 @@ button.b.p{background:var(--accent);border-color:var(--accent);color:var(--accen
 .res{background:linear-gradient(150deg,var(--hero1),var(--hero2));color:#fff;border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-top:8px;position:relative;overflow:hidden}
 .res::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}
 .res .k{color:#cfe9f1;font-size:13px}
+.big2{font:600 27px/1.1 var(--mono);color:#fff;margin:4px 0 2px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.p1blk{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.22);position:relative;z-index:1}
 .big{font:600 38px/1.1 var(--mono);color:#fff;margin:6px 0 2px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .res .rg{margin-top:18px;position:relative;z-index:1}
 .rbar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.22);margin:26px 4px 8px}
@@ -260,15 +262,15 @@ details{margin-top:14px}summary{cursor:pointer;color:var(--accent);font-weight:6
   <div class="k" id="r_obra"></div>
   <h1 style="margin:2px 0 0">Tu resultado</h1>
   <div class="res">
-    <div class="k">Precio de referencia por conexión</div>
+    <div class="k">P2 · Precio general por conexión</div>
     <div class="big" id="r_p2">—</div>
     <div class="k" id="r_fecha"></div>
+    <div class="p1blk"><div class="k" id="r_p1lab">P1 · Precio de etapa</div><div class="big2" id="r_p1">—</div><div class="k" id="r_p1n"></div></div>
     <div class="rg">
       <div class="k">Rango posible</div>
       <div class="rbar"><i id="rmark"></i></div>
       <div class="rlab"><span id="r_lo">—<small>mínimo</small></span><span id="r_hi">—<small>máximo</small></span></div>
     </div>
-    <div class="row" id="r_p1w"><span>Precio de etapa</span><b id="r_p1">—</b></div>
     <div class="row" id="r_cw"><span>Pago contado</span><b id="r_c">—</b></div>
   </div>
   <div class="note" id="r_ng"></div>
@@ -476,7 +478,7 @@ function ir(i){
 }
 function resultado(){
   const ee=errores();
-  if(ee){['r_p2','r_lo','r_hi'].forEach(k=>{const n=$(k);(n.firstChild||n).nodeValue='—';});$('r_p1w').hidden=true;$('r_cw').hidden=true;$('rmark').style.left='50%';
+  if(ee){['r_p2','r_lo','r_hi'].forEach(k=>{const n=$(k);(n.firstChild||n).nodeValue='—';});$('r_p1').textContent='—';$('r_p1n').textContent='';$('r_cw').hidden=true;$('rmark').style.left='50%';
     $('r_ng').textContent='No se puede calcular el precio. '+ee+' Tocá "cambiar" en el resumen o volvé con Atrás.';window._res=null;$('r_av').hidden=true;return;}
   const p=params(), c=calc(p);
   const G=rejilla(p,R);let rg=rango(p,G); let lo=Math.min(rg.lo,c.P2), hi=Math.max(rg.hi,c.P2);
@@ -484,7 +486,9 @@ function resultado(){
   $('r_p2').textContent=money(c.P2);
   $('r_fecha').textContent='por conexión, en pesos de '+fm(p.fp)+' (si se compra más tarde, se actualiza por índice)';
   $('r_lo').firstChild.nodeValue=isFinite(lo)?mm(lo):'—';$('r_hi').firstChild.nodeValue=isFinite(hi)?mm(hi):'—';$('rmark').style.left=(isFinite(lo)&&hi>lo?Math.min(100,Math.max(0,(c.P2-lo)/(hi-lo)*100)):50)+'%';
-  $('r_p1w').hidden=!(p.d1>0&&p.mP1>0); $('r_p1').textContent=money(c.P1); $('r_cw').hidden=!(p.dc>0); $('r_c').textContent=money(c.Pc);
+  const et=p.d1>0&&p.mP1>0; $('r_p1').textContent=money(et?c.P1:c.P2);
+  $('r_p1lab').textContent=et?'P1 · Precio de etapa (primeros '+p.mP1+' meses de venta)':'P1 · Precio de etapa';
+  $('r_p1n').textContent=et?'P2 menos '+pc(p.d1*100,0)+' de descuento de etapa':'Sin descuento de etapa, P1 es igual a P2. Se carga en el paso "Precios".'; $('r_cw').hidden=!(p.dc>0); $('r_c').textContent=money(c.Pc);
   $('r_ng').textContent=isFinite(c.P2)?'El rango recorre lo que todavía no está definido: gracia de '+G.g0+' a '+G.g1+' meses, repago de '+G.r0+' a '+G.r1+' cuotas, plan de '+G.n0+' a '+G.n1+' cuotas e índice de '+pc(G.i0*100,1)+' a '+pc(G.i1*100,1)+' mensual.':'Con estos datos no se puede calcular el precio. Revisá las fechas y las cantidades.';
   $('s_monto').textContent=mm(p.monto);
   $('s_conex').textContent=p.N.toLocaleString('es-AR');
@@ -510,8 +514,8 @@ function resultado(){
 function resumen(){
   const {p,c,lo,hi,av}=window._res||{};if(!p)return '';
   return [$('nombre').value||'Obra de saneamiento',
-   'Precio de referencia por conexión: '+money(c.P2)+' (pesos de '+fm(p.fp)+')',
-   p.d1>0&&p.mP1>0?'Precio de etapa (P1): '+money(c.P1)+', los primeros '+p.mP1+' meses de venta':'',
+   'P2, precio general por conexión: '+money(c.P2)+' (pesos de '+fm(p.fp)+')',
+   'P1, precio de etapa: '+(p.d1>0&&p.mP1>0?money(c.P1)+', los primeros '+p.mP1+' meses de venta':money(c.P2)+' (sin descuento de etapa, igual a P2)'),
    p.dc>0?'Pago contado: '+money(c.Pc):'',
    'Rango: '+mm(lo)+' a '+mm(hi),
    'Monto '+mm(p.monto)+(p.ampl>0?' (+'+pp(p.ampl*100)+' ampliación)':'')+' · '+fin(p.N)+' conexiones · obra desde '+fm(p.fo)+' ('+p.obra+' meses) · ventas desde '+fm(p.fv),
