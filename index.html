@@ -2,7 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#0a6c88">
+<meta name="theme-color" content="#1E66D0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -10,81 +13,128 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Precio conexión">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Precio por conexión: asistente</title>
+<title>Precio por conexión</title>
 <style>
 :root{
-  --bg:#f3f6f6; --surface:#fff; --ink:#15262e; --muted:#586a72; --line:#d6dfe1;
-  --accent:#0a6c88; --accent-ink:#fff; --accent-soft:#e1f0f4; --warn:#a96300;
-  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:ui-monospace,"SF Mono",Consolas,monospace;
+  --bg:#F5F7FB; --surface:#fff; --ink:#141B2D; --muted:#586377; --line:#E2E7F0; --field:#F5F7FB;
+  --accent:#1E66D0; --accent2:#247AF0; --accent-ink:#fff; --accent-soft:#EAF2FE; --title:#232A73;
+  --hero1:#232A73; --hero2:#3C46BA; --shadow:0 1px 2px rgba(35,42,115,.05),0 4px 14px rgba(35,42,115,.06);
+  --font:"IBM Plex Sans","Segoe UI",-apple-system,system-ui,Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0f1b20; --surface:#16262d; --ink:#e4eef1; --muted:#93a8b0; --line:#2a3d45;
-  --accent:#5bb8d4; --accent-ink:#06222b; --accent-soft:#183843; --warn:#e0a24a;}}
-*{box-sizing:border-box}
+  --bg:#0e1122; --surface:#171b34; --ink:#e8ecfa; --muted:#9aa3c4; --line:#2a2f52; --field:#0e1122;
+  --accent:#6aa6ff; --accent2:#8ab9ff; --accent-ink:#0b1030; --accent-soft:#1d2550; --title:#e8ecfa;
+  --hero1:#1b2160; --hero2:#3C46BA; --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font)}
-.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 16px}
-header{padding:14px 0 6px}
-.top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted)}
-.bar{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
-main{flex:1;padding:18px 0 110px}
-h1{font-size:22px;line-height:1.25;margin:0 0 6px}
-.sub{color:var(--muted);margin:0 0 18px;font-size:15px}
-label.f{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
-.in{display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:0 14px}
-.in:focus-within{border-color:var(--accent)}
-.in input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:600 20px var(--font);padding:14px 0;outline:none}
-.in span{color:var(--muted);font-size:14px;white-space:nowrap}
-.hint{font-size:13px;color:var(--muted);margin:6px 2px 0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 18px}
+header{padding:calc(14px + env(safe-area-inset-top)) 0 4px}
+.titulo-app{display:none}
+.brand{display:flex;align-items:center;gap:10px}
+.uemas{height:31px;width:auto;display:block}
+.logo{display:none}
+.logo svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand b{font-size:15px;letter-spacing:.1px;display:block;line-height:1.1}
+.brand small{color:var(--muted);font-size:12px;display:block}
+.brand .pasoN{margin-left:auto;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+@media (prefers-color-scheme:dark){.uemas{filter:brightness(0) invert(1)}}
+.segs{display:flex;gap:4px;margin-top:12px}
+.segs i{flex:1;height:5px;border-radius:3px;background:var(--line);transition:background .25s}
+.segs i.on{background:var(--accent)}
+main{flex:1;padding:20px 0 120px}
+.step{animation:in .32s cubic-bezier(.2,.7,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.step{animation:none}.segs i{transition:none}}
+.ico{width:48px;height:48px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center;margin-bottom:14px}
+.ico svg{width:25px;height:25px;stroke:var(--accent);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:25px;line-height:1.2;margin:0 0 8px;letter-spacing:-.2px;font-weight:600;color:var(--title)}
+.sub{color:var(--muted);margin:0 0 20px;font-size:15.5px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 16px 18px;box-shadow:var(--shadow)}
+label.f{display:block;font-weight:600;font-size:13.5px;margin:16px 0 7px;color:var(--ink)}
+.in{display:flex;align-items:center;gap:8px;background:var(--field);border:1.5px solid #CBD3E1;border-radius:10px;padding:0 14px;transition:border-color .15s,box-shadow .15s,background .15s}
+.in:focus-within{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.in input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:500 20px var(--font);padding:14px 0;outline:none;font-variant-numeric:tabular-nums}
+.in input::placeholder{color:var(--muted);opacity:.55;font-weight:500}
+.in span{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.hint{font-size:13px;color:var(--muted);margin:7px 3px 0}
 .hint b{color:var(--ink);font-family:var(--mono);font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chips button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font:500 14px var(--font)}
-.chips button.on{border-color:var(--accent);background:var(--accent-soft)}
-.opt{display:block;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.chips button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 15px;font:500 14px var(--font);transition:all .15s}
+.chips button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.opt{display:block;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:10px;transition:all .15s}
 .opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
 .opt input{margin-right:8px;accent-color:var(--accent)}
-.opt b{font-weight:600}.opt small{display:block;color:var(--muted);margin:2px 0 0 26px}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.opt b{font-weight:600}.opt small{display:block;color:var(--muted);margin:3px 0 0 26px;font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
 nav div{max-width:520px;margin:0 auto;display:flex;gap:10px}
-button.b{flex:1;border-radius:12px;padding:14px;font:600 16px var(--font);border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+button.b{flex:1;border-radius:10px;padding:15px;font:600 16px var(--font);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);transition:transform .08s}
+button.b:active{transform:scale(.98)}
 button.b.p{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);flex:2}
-.err{color:#b3261e;font-size:14px;margin-top:10px}
-@media (prefers-color-scheme:dark){.err{color:#ff8a80}}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
-.big{font:600 34px/1.1 var(--mono);color:var(--accent);margin:4px 0}
+.err{color:#b3261e;font-size:14px;margin-top:12px;background:#fdecea;border-radius:10px;padding:10px 12px}
+@media (prefers-color-scheme:dark){.err{color:#ffb4ab;background:#3a1d1b}}
+/* portada */
+.hero0{background:linear-gradient(150deg,var(--hero1),var(--hero2));color:#fff;border-radius:14px;padding:22px 20px 20px;position:relative;overflow:hidden;margin-bottom:18px;box-shadow:var(--shadow)}
+.hero0 svg.w{position:absolute;right:-6px;bottom:-4px;width:190px;opacity:.9}
+.hero0 .lg{height:34px;width:auto;display:block;margin-bottom:16px;position:relative}
+.hero0 h1{color:#fff;font-size:27px;max-width:15ch;position:relative}
+.hero0 p{margin:0;color:#d5eef5;font-size:15px;max-width:25ch;position:relative}
+.hero0 .tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:999px;font-size:12px;padding:4px 10px;margin-bottom:14px;position:relative}
+/* resultado */
+.res{background:linear-gradient(150deg,var(--hero1),var(--hero2));color:#fff;border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-top:8px;position:relative;overflow:hidden}
+.res::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}
+.res .k{color:#cfe9f1;font-size:13px}
+.big{font:600 38px/1.1 var(--mono);color:#fff;margin:6px 0 2px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.res .rg{margin-top:18px;position:relative;z-index:1}
+.rbar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.22);margin:26px 4px 8px}
+.rbar i{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:4px solid var(--accent2);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.rlab{display:flex;justify-content:space-between;font:500 13px var(--mono);color:#fff}
+.rlab span small{display:block;font:400 11.5px var(--font);color:#cfe9f1}
+.rlab span:last-child{text-align:right}
+.res .row{border-color:rgba(255,255,255,.2);color:#fff;position:relative;z-index:1}
+.res .row:first-of-type{margin-top:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin-top:14px;box-shadow:var(--shadow)}
 .k{color:var(--muted);font-size:13px}
-.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14px;align-items:baseline}
 .row:first-child{border-top:0}
 .row b{font-family:var(--mono);font-weight:500;text-align:right}
-.row a{color:var(--accent);font-size:13px;margin-left:8px;text-decoration:underline;background:none;border:0;padding:0;font-family:inherit}
-details{margin-top:12px}summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;padding:6px 0}
+.row a{color:var(--accent);font-size:12.5px;margin-left:8px;text-decoration:none;background:var(--accent-soft);border-radius:999px;padding:2px 9px;font-weight:600;cursor:pointer}
+details{margin-top:14px}summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;padding:8px 0}
 .note{font-size:13px;color:var(--muted);margin-top:14px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+#r_obra{font-weight:600;color:var(--accent);font-size:14px;margin-top:2px}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
-  <div class="top"><span id="paso">Paso 1 de 8</span><span>Precio de referencia</span></div>
-  <div class="bar"><i id="prog"></i></div>
+  <div class="brand"><img class="uemas" src="logo-uemas.png" alt="UEMAS: Unidad Ejecutora Metropolitana de Agua y Saneamiento" width="160" height="31"><span class="pasoN" id="paso">Paso 1 de 9</span></div>
+  <div class="segs" id="segs"></div>
 </header>
 <main>
 
 <section class="step" data-s="0">
-  <h1>¿Cómo se llama la obra?</h1>
-  <p class="sub">Es solo para identificarla en el resultado. Podés saltear este paso.</p>
-  <label class="f" for="nombre">Nombre de la obra</label>
+  <div class="hero0">
+    <svg class="w" viewBox="0 0 200 120" fill="none"><path d="M0 78c25-14 50-14 75 0s50 14 75 0 35-10 50-4v46H0z" fill="rgba(255,255,255,.14)"/><path d="M0 96c25-12 50-12 75 0s50 12 75 0 35-8 50-3v31H0z" fill="rgba(255,255,255,.14)"/><path d="M118 14s22 23 22 40a22 22 0 0 1-44 0c0-17 22-40 22-40z" fill="rgba(255,255,255,.25)"/></svg>
+    <span class="tag">Precio de referencia</span>
+    <h1>Calculá el precio de una conexión</h1>
+    <p>En 9 pasos, con los datos clave de la obra.</p>
+  </div>
+  <div class="panel">
+  <label class="f" for="nombre">¿Cómo se llama la obra?</label>
   <div class="in"><input id="nombre" type="text" autocomplete="off" value="" placeholder="Ej.: Colector Etapa 1"></div>
   <label class="f">O probá con una obra de ejemplo</label>
   <div class="chips"><button type="button" data-pre="aane">Acueducto Arco Noreste</button></div>
   <div class="hint">Carga todos los pasos con esos datos. Después los cambiás.</div>
+  </div>
 </section>
 
 <section class="step" data-s="1" hidden>
+  <div class="ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1 1 10.3 18"/><path d="M7 6h1v4"/></svg></div>
   <h1>¿Cuánto cuesta la obra?</h1>
   <p class="sub">El monto de contrato, en pesos, y el mes al que corresponden esos precios.</p>
+  <div class="panel">
   <label class="f" for="monto">Monto de obra</label>
   <div class="in"><span>$</span><input id="monto" type="number" inputmode="decimal" step="any" value="" placeholder="0"></div>
   <div class="hint" id="h_monto"></div>
@@ -100,48 +150,63 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--accent);font-weight:6
   <label class="f" for="reded">Redeterminación de precios estimada</label>
   <div class="in"><input id="reded" type="number" inputmode="decimal" step="any" value="25"><span>%</span></div>
   <div class="hint" id="h_adj"></div>
+  </div>
 </section>
 
 <section class="step" data-s="2" hidden>
+  <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></div>
   <h1>¿Cuántas conexiones se van a vender?</h1>
   <p class="sub">Cantidad total de lotes o conexiones que pagan la obra.</p>
+  <div class="panel">
   <label class="f" for="conex">Cantidad de conexiones</label>
   <div class="in"><input id="conex" type="number" inputmode="numeric" step="1" value="" placeholder="0"><span>conexiones</span></div>
+  </div>
 </section>
 
 <section class="step" data-s="3" hidden>
+  <div class="ico"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div>
   <h1>¿Cuándo es la obra?</h1>
   <p class="sub">Cuándo empieza y cuánto dura hasta la recepción. Si no lo sabés, poné una fecha estimada.</p>
+  <div class="panel">
   <label class="f" for="fo">Inicio de obra</label>
   <div class="in"><input id="fo" type="month" value=""></div>
   <label class="f" for="obra">Plazo de obra hasta la recepción</label>
   <div class="in"><input id="obra" type="number" inputmode="numeric" step="1" value="" placeholder="0"><span>meses</span></div>
+  </div>
 </section>
 
 <section class="step" data-s="4" hidden>
+  <div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2 3h3l2.5 12h11L21 7H6"/></svg></div>
   <h1>¿Cuándo y cómo se venden?</h1>
   <p class="sub">Mes de la primera venta y ritmo esperado. Puede ser distinto del inicio de obra.</p>
+  <div class="panel">
   <label class="f" for="fv">Inicio de ventas</label>
   <div class="in"><input id="fv" type="month" value=""></div>
   <label class="f">Ritmo de ventas</label>
   <label class="opt"><input type="radio" name="ritmo" id="r_tip" value="tip" checked><b>Típico</b><small>Se vende más al principio y va bajando (como el Acueducto).</small></label>
   <label class="opt"><input type="radio" name="ritmo" id="r_rap" value="rap"><b>Rápido</b><small>Casi todo en el primer año.</small></label>
   <label class="opt"><input type="radio" name="ritmo" id="r_par" value="par"><b>Parejo</b><small>Lo mismo cada trimestre, durante tres años.</small></label>
+  </div>
 </section>
 
 <section class="step" data-s="5" hidden>
+  <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10"/><path d="M12 3 3 8h18z"/></svg></div>
   <h1>¿Cómo se le paga a la Provincia?</h1>
   <p class="sub">Todavía suele estar sin definir. Cargá lo que se espera; después se puede cambiar.</p>
+  <div class="panel">
   <label class="f" for="rep">Repago a la Provincia</label>
   <div class="in"><input id="rep" type="number" inputmode="numeric" step="1" value="12"><span>cuotas mensuales</span></div>
   <label class="f" for="gracia">Gracia desde la recepción de la obra</label>
   <div class="in"><input id="gracia" type="number" inputmode="numeric" step="1" value="6"><span>meses</span></div>
   <div class="hint">Es el tiempo entre la recepción y la primera cuota a la Provincia. Es lo que más mueve el precio.</div>
+  </div>
 </section>
 
 <section class="step" data-s="6" hidden>
+  <div class="ico"><svg viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></div>
   <h1>¿A qué precio se vende?</h1>
   <p class="sub">El precio de equilibrio (P2) lo calcula la herramienta. Podés ofrecer uno menor a los primeros compradores.</p>
+  <div class="panel">
   <label class="f" for="d1">Descuento de etapa (precio P1)</label>
   <div class="in"><input id="d1" type="number" inputmode="decimal" step="any" value="0"><span>%</span></div>
   <label class="f" for="mP1">Vigencia del precio de etapa desde la primera venta</label>
@@ -150,11 +215,14 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--accent);font-weight:6
   <label class="f" for="dc">Descuento por pago contado</label>
   <div class="in"><input id="dc" type="number" inputmode="decimal" step="any" value="0"><span>%</span></div>
   <div class="hint">Si no hay pago contado con descuento, poné 0.</div>
+  </div>
 </section>
 
 <section class="step" data-s="7" hidden>
+  <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></div>
   <h1>¿Cómo pagan los que se suman?</h1>
   <p class="sub">El plan que se le ofrece a cada comprador.</p>
+  <div class="panel">
   <label class="f" for="n">Cuotas del plan completo</label>
   <div class="in"><input id="n" type="number" inputmode="numeric" step="1" value="12"><span>cuotas mensuales</span></div>
   <label class="f" for="a">Anticipo al comprar</label>
@@ -162,11 +230,14 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--accent);font-weight:6
   <label class="f">Cómo corren las cuotas</label>
   <label class="opt"><input type="radio" name="modo" id="m_compra" value="compra" checked><b>Desde la compra</b><small>Cada comprador tiene sus cuotas completas a partir del mes en que compra.</small></label>
   <label class="opt"><input type="radio" name="modo" id="m_comun" value="comun"><b>Calendario común (como el Acueducto)</b><small>Las cuotas se cuentan desde el mes de precios. Quien compra más tarde paga las atrasadas, actualizadas.</small></label>
+  </div>
 </section>
 
 <section class="step" data-s="8" hidden>
+  <div class="ico"><svg viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
   <h1>¿Cuánto suben los precios por mes?</h1>
   <p class="sub">Los precios y las cuotas se actualizan con un índice (ICC, IPC u otro). Poné la suba mensual que esperás.</p>
+  <div class="panel">
   <label class="f" for="gi">Suba mensual esperada</label>
   <div class="in"><input id="gi" type="number" inputmode="decimal" step="any" value="1.6"><span>% mensual</span></div>
   <div class="hint" id="h_gi"></div>
@@ -175,16 +246,21 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--accent);font-weight:6
   <label class="f" for="fP">El precio y las cuotas se actualizan cada</label>
   <div class="in"><input id="fP" type="number" inputmode="numeric" step="1" value="3"><span>meses</span></div>
   <div class="hint">Trimestral = 3, semestral = 6. El pago a la Provincia se actualiza todos los meses.</div>
+  </div>
 </section>
 
 <section class="step" data-s="9" hidden>
   <div class="k" id="r_obra"></div>
-  <h1 style="margin-top:2px">Precio por conexión</h1>
-  <div class="card" style="margin-top:8px">
-    <div class="k">Precio de referencia</div>
+  <h1 style="margin:2px 0 0">Tu resultado</h1>
+  <div class="res">
+    <div class="k">Precio de referencia por conexión</div>
     <div class="big" id="r_p2">—</div>
     <div class="k" id="r_fecha"></div>
-    <div class="row" style="margin-top:10px"><span>Rango posible</span><b id="r_rg">—</b></div>
+    <div class="rg">
+      <div class="k">Rango posible</div>
+      <div class="rbar"><i id="rmark"></i></div>
+      <div class="rlab"><span id="r_lo">—<small>mínimo</small></span><span id="r_hi">—<small>máximo</small></span></div>
+    </div>
     <div class="row" id="r_p1w"><span>Precio de etapa</span><b id="r_p1">—</b></div>
     <div class="row" id="r_cw"><span>Pago contado</span><b id="r_c">—</b></div>
   </div>
@@ -311,6 +387,7 @@ function rango(p,r){
 const $=id=>document.getElementById(id);
 const pasos=[...document.querySelectorAll('.step')];
 const TOT=pasos.length-1; // el último es el resultado
+for(let k=0;k<=TOT;k++)document.getElementById('segs').appendChild(document.createElement('i'));
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0;};
 const int=id=>Math.round(num(id));
 const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -348,7 +425,7 @@ function ir(i){
   cur=Math.max(0,Math.min(TOT+1-1,i));
   pasos.forEach((s,k)=>s.hidden=k!==cur);
   $('paso').textContent=cur<TOT?'Paso '+(cur+1)+' de '+TOT:'Resultado';
-  $('prog').style.width=(cur>=TOT?100:(cur/TOT)*100)+'%';
+  document.querySelectorAll('#segs i').forEach((x,k)=>x.classList.toggle('on',k<=cur));
   $('atras').hidden=cur===0;
   $('sig').hidden=cur===TOT;
   $('sig').textContent=cur===TOT-1?'Ver precio':'Siguiente';
@@ -362,7 +439,7 @@ function resultado(){
   $('r_obra').textContent=$('nombre').value||'Obra de saneamiento';
   $('r_p2').textContent=money(c.P2);
   $('r_fecha').textContent='por conexión, en pesos de '+fm(p.fp)+' (si se compra más tarde, se actualiza por índice)';
-  $('r_rg').textContent=isFinite(lo)?mm(lo)+' a '+mm(hi):'—';
+  $('r_lo').firstChild.nodeValue=isFinite(lo)?mm(lo):'—';$('r_hi').firstChild.nodeValue=isFinite(hi)?mm(hi):'—';$('rmark').style.left=(isFinite(lo)&&hi>lo?Math.min(100,Math.max(0,(c.P2-lo)/(hi-lo)*100)):50)+'%';
   $('r_p1w').hidden=!(p.d1>0); $('r_p1').textContent=money(c.P1); $('r_cw').hidden=!(p.dc>0); $('r_c').textContent=money(c.Pc);
   $('r_ng').textContent=isFinite(c.P2)?'El rango recorre lo que todavía no está definido: gracia ±6 meses, repago de 12 a 54 cuotas, plan de '+Math.min(R.n0,p.n)+' a '+Math.max(R.n1,p.n)+' cuotas e índice de 1 % a 2,2 % mensual.':'Con estos datos no se puede calcular el precio. Revisá las fechas y las cantidades.';
   $('s_monto').textContent=mm(p.monto);
